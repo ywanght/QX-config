@@ -6,6 +6,8 @@ payload:
   - 'DOMAIN-SUFFIX,gtimg.com'
   - 'DOMAIN-SUFFIX,gtimg.cn'
   - 'DOMAIN-SUFFIX,weixin.qq.com'
+  - 'DOMAIN,dns.weixin.qq.com'
+  - 'DOMAIN,dns.weixin.qq.com.cn'
   - 'DOMAIN-SUFFIX,weixinbridge.com'
   - 'DOMAIN-SUFFIX,servicewechat.com'
   - 'DOMAIN-SUFFIX,wechat.com'
