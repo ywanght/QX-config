@@ -11,6 +11,9 @@ host-suffix, qlogo.cn, direct
 host-suffix, gtimg.com, direct
 host-suffix, gtimg.cn, direct
 host-suffix, weixin.qq.com, direct
+# 微信 HTTPDNS（主用 + 备用）：不加会被下游广告规则拦截，微信解析退回系统 DNS
+host, dns.weixin.qq.com, direct
+host, dns.weixin.qq.com.cn, direct
 host-suffix, weixinbridge.com, direct
 host-suffix, servicewechat.com, direct
 host-suffix, wechat.com, direct
