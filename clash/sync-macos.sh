@@ -19,7 +19,7 @@ PLIST_PATH="$HOME/Library/LaunchAgents/com.wanght.sync-clash-verge-script.plist"
 sync_once() {
   mkdir -p "$TARGET_DIR"
   local tmp_file
-  tmp_file="$(mktemp)"
+  tmp_file="$(mktemp "$TARGET_DIR/.Script.js.download.XXXXXX")"
   trap 'rm -f "$tmp_file"' RETURN
 
   curl -fsSL --connect-timeout 15 --max-time 30 "$SCRIPT_URL" -o "$tmp_file"
@@ -39,7 +39,7 @@ sync_once() {
   fi
 
   if [[ "$new_hash" != "$old_hash" ]]; then
-    cp "$tmp_file" "$TARGET_FILE"
+    mv -f "$tmp_file" "$TARGET_FILE"
     echo "[UPDATED] 已更新 macOS Clash Verge Rev 全局扩展脚本: $TARGET_FILE"
   else
     echo "[UP-TO-DATE] 全局扩展脚本已是最新，无需更新。"

@@ -21,30 +21,28 @@ const TEST_URL = "https://www.gstatic.com/generate_204";
 // 过滤掉机场信息占位节点（如“剩余流量”、“套餐到期”、“官网”、“教程”、“客户端”等）
 const INFO_NODE_REGEX = /剩余|流量|到期|过期|套餐|官网|网址|重置|更新|通知|维护|群组|频道|联系|测试|教程|客户端|安卓|第三方|舍弃|无法使用|Expire|Traffic|Reset/i;
 
+function hasRegionCode(name, codes) {
+  return new RegExp("(?:^|[^A-Za-z])(?:" + codes + ")(?:\\d+)?(?=$|[^A-Za-z])", "i").test(name);
+}
+
 const REGION_DEFS = [
-  { name: "🇭🇰 香港节点", regex: /🇭🇰|香港|港|HK|Hong\s?Kong/i },
-  { name: "🇸🇬 新加坡节点", regex: /🇸🇬|新加坡|狮城|坡|SG|Singapore/i },
-  { name: "🇯🇵 日本节点", regex: /🇯🇵|日本|东京|大阪|JP|Japan/i },
-  { name: "🇺🇸 美国节点", regex: /🇺🇸|美国|美|US|United\s?States|America/i },
-  { name: "🇹🇼 台湾节点", regex: /🇹🇼|台湾|台北|台|TW|Taiwan/i },
-  { name: "🇪🇺 欧洲节点", regex: /🇬🇧|🇩🇪|🇫🇷|🇳🇱|🇸🇪|🇨🇭|英国|德国|法国|荷兰|瑞典|瑞士|欧洲|UK|GB|DE|FR|NL|SE|EU/i },
+  { name: "🇭🇰 香港节点", matches: (n) => /🇭🇰|香港|Hong\s?Kong/i.test(n) || hasRegionCode(n, "HK|HKG") },
+  { name: "🇸🇬 新加坡节点", matches: (n) => /🇸🇬|新加坡|狮城|Singapore/i.test(n) || hasRegionCode(n, "SG|SGP") },
+  { name: "🇯🇵 日本节点", matches: (n) => /🇯🇵|日本|东京|大阪|Japan/i.test(n) || hasRegionCode(n, "JP|JPN") },
+  { name: "🇺🇸 美国节点", matches: (n) => /🇺🇸|美国|美西|美东|United\s?States|America/i.test(n) || hasRegionCode(n, "US|USA") },
+  { name: "🇹🇼 台湾节点", matches: (n) => /🇹🇼|台湾|台北|Taiwan/i.test(n) || hasRegionCode(n, "TW|TWN") },
+  { name: "🇪🇺 欧洲节点", matches: (n) => /🇬🇧|🇩🇪|🇫🇷|🇳🇱|🇸🇪|🇨🇭|英国|德国|法国|荷兰|瑞典|瑞士|欧洲|United\s?Kingdom|Germany|France|Netherlands|Sweden|Switzerland/i.test(n) || hasRegionCode(n, "UK|GB|DE|FR|NL|SE|CH|EU") },
 ];
 
 // 专门筛选“非香港、非澳门、非台湾（防 Google 送中）、非中国”的 AI 可用节点
-const NON_HK_EXCLUDE_REGEX = /🇭🇰|🇲🇴|🇹🇼|🇨🇳|香港|澳门|台湾|台北|中国|回国|HK|MO|TW|CN|Hong\s?Kong|Macau|Taiwan/i;
+const NON_HK_EXCLUDE_REGEX = /🇭🇰|🇲🇴|🇹🇼|🇨🇳|香港|澳门|台湾|台北|中国|回国|Hong\s?Kong|Macau|Taiwan/i;
 // 优先匹配机场专门标注的 GPT/AI 优化节点（排除欧洲节点，避免 Gemini/Grok 触发欧盟 GDPR 限制）
-const EU_REGEX = /🇬🇧|🇩🇪|🇫🇷|🇳🇱|🇸🇪|🇨🇭|英国|德国|法国|荷兰|瑞典|瑞士|欧洲|UK|GB|DE|FR|NL|SE|EU/i;
+const EU_REGEX = /🇬🇧|🇩🇪|🇫🇷|🇳🇱|🇸🇪|🇨🇭|英国|德国|法国|荷兰|瑞典|瑞士|欧洲|United\s?Kingdom|Germany|France|Netherlands|Sweden|Switzerland/i;
 // 优先匹配家宽 / 住宅 IP 节点（Claude / Meta Muse 强风控保号专用）
 const RESIDENTIAL_REGEX = /家宽|住宅|ISP|Residential|4837家宽|芝加哥家宽/i;
-const AI_OPT_REGEX = /GPT|AI|OpenAI|大厂优化|解锁/i;
+const AI_OPT_REGEX = /GPT|OpenAI|大厂优化|解锁/i;
 
 function main(config, profileName) {
-  // 若当前 Profile 的独立扩展脚本已完成双轨多订阅接管，则直接放行，避免全局脚本覆盖
-  if (config && config["__dual_track_managed__"]) {
-    delete config["__dual_track_managed__"];
-    return config;
-  }
-
   const proxies = Array.isArray(config.proxies) ? config.proxies : [];
   if (proxies.length === 0) {
     return config;
@@ -55,13 +53,16 @@ function main(config, profileName) {
     .map((p) => p && p.name)
     .filter((name) => typeof name === "string" && name.trim() !== "" && !INFO_NODE_REGEX.test(name));
 
-  const validNames = allNames.length > 0 ? allNames : proxies.map((p) => p.name);
+  const validNames = allNames;
+  if (validNames.length === 0) {
+    return config;
+  }
 
   // 2. 按地区归类节点
   const regionGroups = [];
   const availableRegionNames = [];
   for (const r of REGION_DEFS) {
-    const matched = validNames.filter((n) => r.regex.test(n));
+    const matched = validNames.filter((n) => r.matches(n));
     if (matched.length > 0) {
       availableRegionNames.push(r.name);
       regionGroups.push({
@@ -76,18 +77,18 @@ function main(config, profileName) {
   }
 
   // 3. 构建非港 AI 可用节点池（自动优选优先非港且非欧的 GPT/大厂优化节点）
-  const nonHkNodes = validNames.filter((n) => !NON_HK_EXCLUDE_REGEX.test(n));
-  const nonHkNonEuNodes = nonHkNodes.filter((n) => !EU_REGEX.test(n));
+  const nonHkNodes = validNames.filter((n) => !NON_HK_EXCLUDE_REGEX.test(n) && !hasRegionCode(n, "HK|HKG|MO|MAC|TW|TWN|CN|CHN"));
+  const nonHkNonEuNodes = nonHkNodes.filter((n) => !EU_REGEX.test(n) && !hasRegionCode(n, "UK|GB|DE|FR|NL|SE|CH|EU"));
   const aiPreferredNodes = nonHkNonEuNodes.filter((n) => AI_OPT_REGEX.test(n));
   const aiAutoPool = aiPreferredNodes.length > 0
     ? aiPreferredNodes
-    : (nonHkNonEuNodes.length > 0 ? nonHkNonEuNodes : (nonHkNodes.length > 0 ? nonHkNodes : validNames));
+    : (nonHkNonEuNodes.length > 0 ? nonHkNonEuNodes : (nonHkNodes.length > 0 ? nonHkNodes : ["REJECT"]));
 
   // Claude / Muse 强风控保号组：只列具体单节点（严禁放入 url-test 自动切 IP 组！）
   // 优先置顶非港「家宽」单节点（默认第一个即为美国/日本家宽），彻底杜绝自动换 IP 封号
   const residentialNonHk = nonHkNonEuNodes.filter((n) => RESIDENTIAL_REGEX.test(n));
-  const usResidential = residentialNonHk.filter((n) => /🇺🇸|美国|美|US/i.test(n));
-  const otherResidential = residentialNonHk.filter((n) => !/🇺🇸|美国|美|US/i.test(n));
+  const usResidential = residentialNonHk.filter((n) => /🇺🇸|美国|美西|美东/i.test(n) || hasRegionCode(n, "US|USA"));
+  const otherResidential = residentialNonHk.filter((n) => !(/🇺🇸|美国|美西|美东/i.test(n) || hasRegionCode(n, "US|USA")));
   const claudeProxies = [
     ...usResidential,
     ...otherResidential,
@@ -133,7 +134,7 @@ function main(config, profileName) {
     {
       name: "🔒 Claude/Muse 防封家宽",
       type: "select",
-      proxies: claudeProxies.length > 0 ? claudeProxies : ["🚀 节点选择"],
+      proxies: claudeProxies.length > 0 ? claudeProxies : ["REJECT"],
     },
     {
       name: "⚡ AI自动优选(非港)",

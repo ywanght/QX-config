@@ -39,21 +39,31 @@ if (-not (Test-Path $TargetDir)) {
     throw "未找到 Clash Verge Rev 配置目录: $TargetDir"
 }
 
-$TempFile = Join-Path $env:TEMP "clash-verge-script.tmp.js"
+$TempFile = Join-Path $TargetDir (".Script.js.download-" + [guid]::NewGuid().ToString("N") + ".tmp")
 try {
-    Invoke-WebRequest -Uri $ScriptUrl -OutFile $TempFile -UseBasicParsing -TimeoutSec 20
-} catch {
-    # 若系统代理异常，尝试直连
-    Invoke-WebRequest -Uri $ScriptUrl -OutFile $TempFile -UseBasicParsing -TimeoutSec 20 -NoProxy
-}
+    try {
+        Invoke-WebRequest -Uri $ScriptUrl -OutFile $TempFile -UseBasicParsing -TimeoutSec 20
+    } catch {
+        # 若系统代理异常，尝试直连
+        Invoke-WebRequest -Uri $ScriptUrl -OutFile $TempFile -UseBasicParsing -TimeoutSec 20 -NoProxy
+    }
 
-$NewHash = (Get-FileHash -Path $TempFile -Algorithm SHA256).Hash
-$OldHash = if (Test-Path $TargetFile) { (Get-FileHash -Path $TargetFile -Algorithm SHA256).Hash } else { "" }
+    if (-not (Test-Path $TempFile) -or (Get-Item $TempFile).Length -eq 0) {
+        throw "下载内容为空，已保留当前脚本。"
+    }
+    if (-not (Select-String -Path $TempFile -Pattern "function main\s*\(" -Quiet)) {
+        throw "下载内容未通过脚本结构检查，已保留当前脚本。"
+    }
 
-if ($NewHash -ne $OldHash) {
-    Copy-Item -Path $TempFile -Destination $TargetFile -Force
-    Write-Host "[UPDATED] 已更新全局扩展脚本: $TargetFile" -ForegroundColor Cyan
-} else {
-    Write-Host "[UP-TO-DATE] 全局扩展脚本已是最新，无需更新。" -ForegroundColor Gray
+    $NewHash = (Get-FileHash -Path $TempFile -Algorithm SHA256).Hash
+    $OldHash = if (Test-Path $TargetFile) { (Get-FileHash -Path $TargetFile -Algorithm SHA256).Hash } else { "" }
+
+    if ($NewHash -ne $OldHash) {
+        Move-Item -Path $TempFile -Destination $TargetFile -Force
+        Write-Host "[UPDATED] 已更新全局扩展脚本: $TargetFile" -ForegroundColor Cyan
+    } else {
+        Write-Host "[UP-TO-DATE] 全局扩展脚本已是最新，无需更新。" -ForegroundColor Gray
+    }
+} finally {
+    Remove-Item -Path $TempFile -Force -ErrorAction SilentlyContinue
 }
-Remove-Item -Path $TempFile -Force -ErrorAction SilentlyContinue
