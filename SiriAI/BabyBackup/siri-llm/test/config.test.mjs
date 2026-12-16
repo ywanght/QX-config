@@ -250,6 +250,10 @@ test("resolveImageConfig：只看绘图配置，对话配置没配好也能得�
 test("normalizeRelayURL、TIMEOUT、IMAGE_PROVIDERS：设置面板的校验规则和配置共用同一份", () => {
 	assert.equal(normalizeRelayURL("https://a.com/"), "https://a.com/v1");
 	assert.equal(normalizeRelayURL("https://a.com/v1/"), "https://a.com/v1");
+	assert.equal(normalizeRelayURL("https://a.com?sharecode=ABC"), "https://a.com/v1?sharecode=ABC");
+	assert.equal(normalizeRelayURL("https://a.com/?sharecode=ABC"), "https://a.com/v1?sharecode=ABC");
+	assert.equal(normalizeRelayURL("https://a.com/v1/?sharecode=ABC"), "https://a.com/v1?sharecode=ABC");
+	assert.equal(normalizeRelayURL("https://a.com/v1/chat/completions?sharecode=ABC"), "https://a.com/v1/chat/completions?sharecode=ABC");
 	assert.equal(normalizeRelayURL("a.com"), "");
 	assert.deepEqual(TIMEOUT, { default: 60, min: 10, max: 110 });
 	assert.deepEqual(IMAGE_PROVIDERS, ["grok", "openai", "gemini", "relay"]);

@@ -233,7 +233,7 @@ export function resolveCustom(args, id) {
 		key: profile.key,
 		model: profile.model,
 		vision: profile.vision !== "no",
-		site: /^https?:\/\/[^/]+/i.exec(target.baseURL)?.[0] ?? "",
+		site: /^https?:\/\/[^/?#]+/i.exec(target.baseURL)?.[0] ?? "",
 		maxTokensField: profile.tokensField || undefined,
 		userAgent: profile.userAgent || undefined,
 		headers: filled(profile.headers),

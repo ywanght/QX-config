@@ -3,7 +3,7 @@ import { fetch, wait } from "./deps.mjs";
 import { headerOf } from "./headers.mjs";
 import { log } from "./log.mjs";
 import { describeNow } from "./now.mjs";
-import { DEFAULT_AZURE_VERSION } from "./urls.mjs";
+import { DEFAULT_AZURE_VERSION, splitURL, withQuery } from "./urls.mjs";
 
 export const ANTHROPIC_VERSION = "2023-06-01";
 /** Claude 必须带 max_tokens；用户没填时用这个值。Sonnet 5.5 默认会先思考，思考也占这份额度，太小会把回答挤没 */
@@ -79,22 +79,27 @@ export async function fetchWithRetry(request, now = Date.now, pause = wait) {
 }
 
 /**
- * 拼出接口地址。用户已经写到完整接口（以 path 结尾）时原样使用。
- * @param {string} baseURL 接口前缀，如 https://api.x.ai/v1
+ * 拼出接口地址。用户已经写到完整接口（以 path 结尾）时原样使用，并保留原有的查询参数（如 ?sharecode=…）。
+ * @param {string} baseURL 接口前缀，如 https://api.x.ai/v1 或 https://example.com/v1?sharecode=xxx
  * @param {string} path 接口路径，如 /chat/completions
  * @returns {string} 完整地址
  */
 export function endpoint(baseURL, path) {
-	const base = baseURL.trim().replace(/\/+$/, "");
-	return base.endsWith(path) ? base : `${base}${path}`;
+	const { base, query } = splitURL(baseURL);
+	const full = base.endsWith(path) ? base : `${base}${path}`;
+	return withQuery(full, query);
 }
 
 /**
- * 接口前缀。用户有时会把完整的接口地址（…/chat/completions、…/messages 或 …/responses）填进来，去掉末尾的接口路径，剩下的就是前缀。
+ * 接口前缀。用户有时会把完整的接口地址（…/chat/completions、…/messages 或 …/responses）填进来，
+ * 去掉末尾的接口路径，剩下的就是前缀，并保留原有的查询参数。
  * @param {string} baseURL 用户填写的地址
- * @returns {string} 前缀，如 https://api.x.ai/v1
+ * @returns {string} 前缀，如 https://api.x.ai/v1 或 https://example.com/v1?sharecode=xxx
  */
-export const apiRoot = baseURL => baseURL.trim().replace(/\/+$/, "").replace(/\/(?:chat\/completions|messages|responses)$/, "");
+export function apiRoot(baseURL) {
+	const { base, query } = splitURL(baseURL);
+	return withQuery(base.replace(/\/(?:chat\/completions|messages|responses)$/, ""), query);
+}
 
 /**
  * 各家的认证请求头。Claude 格式用 x-api-key；第三方中转（中转和自定义服务商）对 Claude 格式的认证方式不一，两种都带上；

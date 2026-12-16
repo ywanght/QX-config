@@ -1,6 +1,7 @@
 import { fetch } from "./deps.mjs";
 import { headerOf } from "./headers.mjs";
 import { UpstreamError, apiRoot, errorMessage, failureText, notJsonError, requestHeaders } from "./llm.mjs";
+import { splitURL, withQuery } from "./urls.mjs";
 
 /** 最多返回多少个模型名（个别中转会列出上千个） */
 const MAX_MODELS = 500;
@@ -22,9 +23,9 @@ export const isChatModel = id => !NOT_CHAT.test(id);
  * @returns {{url:string,headers:Record<string,string>}} 请求
  */
 export function buildModelsRequest(source) {
-	const root = apiRoot(source.baseURL);
+	const { base, query } = splitURL(apiRoot(source.baseURL));
 	return {
-		url: source.format === "anthropic" ? `${root}/models?limit=1000` : `${root}/models`,
+		url: withQuery(`${base}/models`, query, source.format === "anthropic" ? "limit=1000" : ""),
 		headers: requestHeaders(source),
 	};
 }

@@ -5,13 +5,15 @@ import { UpstreamError, apiRoot, authHeaders } from "../src/llm.mjs";
 import { buildModelsRequest, isChatModel, listModels, parseModels } from "../src/models.mjs";
 import { reply, startUpstream } from "./helpers.mjs";
 
-test("apiRoot：去掉末尾的 /chat/completions 或 /messages 和多余的斜杠，其余原样", () => {
+test("apiRoot：去掉末尾的 /chat/completions 或 /messages 和多余的斜杠，保留查询参数", () => {
 	assert.equal(apiRoot("https://api.x.ai/v1"), "https://api.x.ai/v1");
 	assert.equal(apiRoot(" https://api.x.ai/v1/ "), "https://api.x.ai/v1");
 	assert.equal(apiRoot("https://a.com/v1/chat/completions"), "https://a.com/v1");
 	assert.equal(apiRoot("https://a.com/v1/chat/completions/"), "https://a.com/v1");
 	assert.equal(apiRoot("https://api.anthropic.com/v1/messages"), "https://api.anthropic.com/v1");
 	assert.equal(apiRoot("https://a.com/messages-api/v1"), "https://a.com/messages-api/v1");
+	assert.equal(apiRoot("https://a.com/v1/chat/completions?sharecode=ABC"), "https://a.com/v1?sharecode=ABC");
+	assert.equal(apiRoot("https://a.com/v1/?sharecode=ABC"), "https://a.com/v1?sharecode=ABC");
 });
 
 test("authHeaders：OpenAI 格式用 Bearer；Claude 官方只用 x-api-key；Claude 格式的中转两种都带；没有密钥就不带", () => {
@@ -37,6 +39,8 @@ test("buildModelsRequest：OpenAI 格式是 GET {前缀}/models；Claude 格式�
 
 	assert.equal(buildModelsRequest({ format: "openai", provider: "relay", baseURL: "https://a.com/v1/chat/completions", key: "" }).url, "https://a.com/v1/models");
 	assert.equal(buildModelsRequest({ format: "anthropic", provider: "relay", baseURL: "https://a.com/v1/messages", key: "k" }).url, "https://a.com/v1/models?limit=1000");
+	assert.equal(buildModelsRequest({ format: "openai", provider: "relay", baseURL: "https://a.com/v1/chat/completions?sharecode=ABC", key: "" }).url, "https://a.com/v1/models?sharecode=ABC");
+	assert.equal(buildModelsRequest({ format: "anthropic", provider: "relay", baseURL: "https://a.com/v1/messages?sharecode=ABC", key: "k" }).url, "https://a.com/v1/models?sharecode=ABC&limit=1000");
 });
 
 test("parseModels：OpenAI / Claude 的 { data: [{ id }] }、{ models: [...] }、直接数组、纯文字数组都认", () => {

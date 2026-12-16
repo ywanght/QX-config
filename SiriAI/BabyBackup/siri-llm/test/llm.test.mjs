@@ -11,11 +11,14 @@ const text = t => ({ role: "user", parts: [{ type: "text", text: t }] });
 const image = { type: "image", mime: "image/jpeg", data: "QUJD" };
 const relay = extra => resolveConfig({ Provider: "relay", RelayModel: "m-1", RelayKey: "k-1", ...extra });
 
-test("endpoint：补路径、去重复斜杠、已经是完整接口就原样用", () => {
+test("endpoint：补路径、去重复斜杠、已经是完整接口就原样用，带查询参数时保留在末尾", () => {
 	assert.equal(endpoint("https://a.com/v1", "/chat/completions"), "https://a.com/v1/chat/completions");
 	assert.equal(endpoint("https://a.com/v1/", "/chat/completions"), "https://a.com/v1/chat/completions");
 	assert.equal(endpoint("https://a.com/v1/chat/completions", "/chat/completions"), "https://a.com/v1/chat/completions");
 	assert.equal(endpoint("https://a.com/v1/messages/", "/messages"), "https://a.com/v1/messages");
+	assert.equal(endpoint("https://a.com/v1?sharecode=ABC", "/chat/completions"), "https://a.com/v1/chat/completions?sharecode=ABC");
+	assert.equal(endpoint("https://a.com/v1/chat/completions?sharecode=ABC", "/chat/completions"), "https://a.com/v1/chat/completions?sharecode=ABC");
+	assert.equal(endpoint("https://a.com/v1/messages/?sharecode=ABC", "/messages"), "https://a.com/v1/messages?sharecode=ABC");
 });
 
 test("buildRequest（OpenAI 格式）：地址、请求头、没有图片时用字符串、不带 max_tokens 和 tools", () => {

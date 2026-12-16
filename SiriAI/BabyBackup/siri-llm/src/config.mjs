@@ -189,7 +189,7 @@ function resolveBuiltin(name, text) {
 		key,
 		model,
 		vision: preset.vision && !preset.textOnly?.test(model),
-		site: name === "relay" ? (/^https?:\/\/[^/]+/i.exec(baseURL)?.[0] ?? "") : preset.site,
+		site: name === "relay" ? (/^https?:\/\/[^/?#]+/i.exec(baseURL)?.[0] ?? "") : preset.site,
 		maxTokensField: preset.maxTokensField,
 		thirdParty: preset.thirdParty === true,
 		...(Object.keys(body).length > 0 && { body }),
