@@ -46,6 +46,7 @@ host-suffix, minimax.chat, direct
 host-suffix, hailuoai.com, direct
 host-suffix, siliconflow.cn, direct
 host-suffix, volces.com, direct
+host-suffix, workbuddy.host, direct
 
 # ----- 股票行情 / 金融数据 -----
 host-suffix, eastmoney.com, direct
