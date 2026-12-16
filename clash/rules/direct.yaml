@@ -36,6 +36,7 @@ payload:
   - 'DOMAIN-SUFFIX,hailuoai.com'
   - 'DOMAIN-SUFFIX,siliconflow.cn'
   - 'DOMAIN-SUFFIX,volces.com'
+  - 'DOMAIN-SUFFIX,workbuddy.host'
   - 'DOMAIN-SUFFIX,eastmoney.com'
   - 'DOMAIN-SUFFIX,baostock.com'
   - 'DOMAIN-SUFFIX,strava.com'
