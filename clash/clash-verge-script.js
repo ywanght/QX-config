@@ -106,6 +106,21 @@ function main(config, profileName) {
     ...nonHkNodes,
   ].filter((v, i, arr) => arr.indexOf(v) === i);
 
+  // 3.5 EdgeTunnel 免费组（自建 CF 节点，大流量下载专用，不烧机场流量）
+  // 订阅/本地配置已带同名组则原样保留；否则按节点名匹配 CF官方优选/EdgeTunnel 自建；
+  // 都没有时兜底走「🚀 节点选择」，保证规则指向的组永远存在、配置不报错。
+  const existingEdgeGroup = (Array.isArray(config["proxy-groups"]) ? config["proxy-groups"] : [])
+    .find((g) => g && g.name === "🆓 EdgeTunnel·极速");
+  const edgeNodes = validNames.filter((n) => /CF官方优选|EdgeTunnel/i.test(n));
+  const edgeTunnelGroup = existingEdgeGroup || {
+    name: "🆓 EdgeTunnel·极速",
+    type: "url-test",
+    proxies: edgeNodes.length > 0 ? edgeNodes : ["🚀 节点选择"],
+    url: TEST_URL,
+    interval: 300,
+    tolerance: 50,
+  };
+
   // 4. 组装策略组
   config["proxy-groups"] = [
     {
@@ -174,6 +189,7 @@ function main(config, profileName) {
       type: "select",
       proxies: ["🚀 节点选择", "DIRECT", ...availableRegionNames],
     },
+    edgeTunnelGroup,
     ...regionGroups,
   ];
 
@@ -378,6 +394,10 @@ function main(config, profileName) {
   config["rules"] = [
     // ① 桌面端进程级强制直连（钉钉/微信/网盘，最高优先级，彻底免疫代理波动）
     "RULE-SET,custom_process_direct,DIRECT",
+
+    // ①b Google Takeout 大文件下载走自建 EdgeTunnel 免费通道（不烧机场流量）
+    "DOMAIN-SUFFIX,takeout.google.com,🆓 EdgeTunnel·极速",
+    "DOMAIN-SUFFIX,takeout-download.google.com,🆓 EdgeTunnel·极速",
 
     // ② 个人自定义直连（微信 CDN / 钉钉 / 国内 AI / 股票 / Strava / 内网）
     "RULE-SET,custom_direct,🎯 全球直连",
