@@ -1,0 +1,6 @@
+# Auto-generated from rules/takeout-download.list
+# DO NOT EDIT MANUALLY — edit the source .list file in rules/ instead.
+payload:
+  - 'DOMAIN-SUFFIX,takeout.google.com'
+  - 'DOMAIN-SUFFIX,takeout-download.google.com'
+  - 'DOMAIN-SUFFIX,takeout-download.usercontent.google.com'
