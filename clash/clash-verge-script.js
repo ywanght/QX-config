@@ -274,6 +274,14 @@ function main(config, profileName) {
       path: "./ruleset/qx_desktop_process.yaml",
       interval: 3600,
     },
+    custom_takeout_download: {
+      type: "http",
+      behavior: "classical",
+      format: "yaml",
+      url: `${RAW_BASE}/takeout-download.yaml`,
+      path: "./ruleset/qx_takeout_download.yaml",
+      interval: 3600,
+    },
     custom_direct: {
       type: "http",
       behavior: "classical",
@@ -396,8 +404,7 @@ function main(config, profileName) {
     "RULE-SET,custom_process_direct,DIRECT",
 
     // ①b Google Takeout 大文件下载走自建 EdgeTunnel 免费通道（不烧机场流量）
-    "DOMAIN-SUFFIX,takeout.google.com,🆓 EdgeTunnel·极速",
-    "DOMAIN-SUFFIX,takeout-download.google.com,🆓 EdgeTunnel·极速",
+    "RULE-SET,custom_takeout_download,🆓 EdgeTunnel·极速",
 
     // ② 个人自定义直连（微信 CDN / 钉钉 / 国内 AI / 股票 / Strava / 内网）
     "RULE-SET,custom_direct,🎯 全球直连",

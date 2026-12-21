@@ -1,0 +1,4 @@
+# Google Takeout 大文件下载域名（Clash 侧走 EdgeTunnel 免费组，见 clash-verge-script.js）
+host-suffix, takeout.google.com, proxy
+host-suffix, takeout-download.google.com, proxy
+host-suffix, takeout-download.usercontent.google.com, proxy

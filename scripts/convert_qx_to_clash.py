@@ -108,6 +108,7 @@ def main():
         ("ai-general.list", "ai-general.yaml", convert_qx_list),
         ("ai-claude.list", "ai-claude.yaml", convert_qx_list),
         ("desktop-process.list", "desktop-process.yaml", convert_process_list),
+        ("takeout-download.list", "takeout-download.yaml", convert_qx_list),
     ]
     for src_name, dst_name, fn in mapping:
         src = RULES_DIR / src_name
