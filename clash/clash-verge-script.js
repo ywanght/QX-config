@@ -417,7 +417,9 @@ function main(config, profileName) {
     "PROCESS-NAME,claude,🔒 Claude/Muse 防封家宽",
     "RULE-SET,custom_ai_claude,🔒 Claude/Muse 防封家宽",
 
-    // ⑤ AI 通用分流（Antigravity 全进程锁定 + 自维护最新列表 + MetaCubeX 官方大库兜底，彻底避开香港/台湾）
+    // ⑤ AI 通用分流（Gemini / Antigravity 全进程锁定 + 自维护最新列表 + MetaCubeX 官方大库兜底，彻底避开香港/台湾）
+    "PROCESS-NAME,Gemini.exe,🤖 AI 通用",
+    "PROCESS-NAME,Gemini,🤖 AI 通用",
     "PROCESS-NAME,Antigravity.exe,🤖 AI 通用",
     "PROCESS-NAME,Antigravity,🤖 AI 通用",
     "PROCESS-NAME,language_server.exe,🤖 AI 通用",
